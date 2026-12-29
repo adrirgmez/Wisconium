@@ -13,25 +13,22 @@ using Microsoft.Web.WebView2.WinForms;
 
 class Browser : Form
 {
-    const string HomeHost = "razzbaros.home";
+    const string HomeHost = "wisconium.home";
     const string Home = "https://" + HomeHost + "/index.html";
     const string Passwords = "https://" + HomeHost + "/passwords.html";
     const string DownloadsPage = "https://" + HomeHost + "/downloads.html";
     const string HistoryPage = "https://" + HomeHost + "/history.html";
     const string VpnPage = "https://" + HomeHost + "/vpn.html";
-    // Folder keeps its old name so existing logins and cookies survive the rename.
-    static readonly string DataDir = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    static string DataDir => OldName.DataDir;
 #if DEBUG
-        "WachichaRazzbar-debug"); // test builds never share the real browser's engine, logins or passwords
     static readonly TimeSpan SleepAfter = TimeSpan.FromSeconds(15); // short so it can be tested
     readonly System.Windows.Forms.Timer sleepTimer = new() { Interval = 5000 };
 #else
-        "WachichaRazzbar");
     static readonly TimeSpan SleepAfter = TimeSpan.FromMinutes(10);
     readonly System.Windows.Forms.Timer sleepTimer = new() { Interval = 30000 };
 #endif
-    static readonly string UpdateDir = Path.Combine(DataDir, "update"), DarkFile = Path.Combine(DataDir, "dark.json");
+    static string UpdateDir => Path.Combine(DataDir, "update");
+    static string DarkFile => Path.Combine(DataDir, "dark.json");
 
     readonly List<Tab> tabs = new();
     readonly Stack<string> closed = new(); // for Ctrl+Shift+T
@@ -71,7 +68,7 @@ class Browser : Form
             AreBrowserExtensionsEnabled = true, // Blocker
             AdditionalBrowserArguments = "--process-per-site", // tabs of one site share a process: measured 14 % less memory
         });
-        Text = "RazzbarOS";
+        Text = "Wisconium";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         AutoScaleMode = AutoScaleMode.None;
         Size = new Size(this.S(1280), this.S(800));
@@ -293,7 +290,7 @@ class Browser : Form
             if (failed) { box.Dispose(); await NewTab(Updater.DownloadPage); return; }
             if (downloads.AnyActive) { Say("Espera a que terminen tus descargas y vuelve a pulsar Actualizar."); return; }
             update.Enabled = later.Enabled = false;
-            Say("Descargando la versión nueva. RazzbarOS se reiniciará al terminar.");
+            Say("Descargando la versión nueva. Wisconium se reiniciará al terminar.");
             try
             {
                 await Updater.Install(release, UpdateDir, p => update.Text = $"Descargando… {p} %");
@@ -308,7 +305,7 @@ class Browser : Form
             }
         }) { Text = "Actualizar" };
         void Say(string text) { box.Message = text; PlaceNotices(); }
-        box = new Notice($"Tienes una versión antigua ({Updater.Current.ToString(3)}).\nYa está disponible RazzbarOS {release.Version}.", update, later);
+        box = new Notice($"Tienes una versión antigua ({Updater.Current.ToString(3)}).\nYa está disponible Wisconium {release.Version}.", update, later);
         AddNotice(box);
     }
 
@@ -336,6 +333,7 @@ class Browser : Form
         settings.IsPasswordAutosaveEnabled = true; // Chromium offers to save logins and fills them in
         settings.IsBuiltInErrorPageEnabled = false; // ErrorPage draws ours
         core.SetVirtualHostNameToFolderMapping(HomeHost, Path.Combine(AppContext.BaseDirectory, "home"), CoreWebView2HostResourceAccessKind.Deny);
+        core.SetVirtualHostNameToFolderMapping(OldName.Host, Path.Combine(AppContext.BaseDirectory, "home"), CoreWebView2HostResourceAccessKind.Deny);
         core.DocumentTitleChanged += (_, _) =>
         {
             tab.Title = core.DocumentTitle;
@@ -359,7 +357,7 @@ class Browser : Form
         core.SourceChanged += (_, _) =>
         {
             if (tab == current) address.Show(ShownUrl(core.Source), !tab.Failed);
-            if (!Ours(core.Source)) history.Add(core.Source);
+            if (!Ours(core.Source) && HostOf(core.Source) != OldName.Host) history.Add(core.Source);
             ApplyDark(tab);
         };
         // Sites that set no background expect white; ours stay dark, so a new tab doesn't flash.
@@ -639,7 +637,7 @@ class Browser : Form
         change();
         RefreshBlocker();
         try { await blocker.Apply(core.Profile); }
-        catch (Exception ex) { MessageBox.Show(this, "No se ha podido cambiar el bloqueador.\n\n" + ex.Message, "RazzbarOS"); return; }
+        catch (Exception ex) { MessageBox.Show(this, "No se ha podido cambiar el bloqueador.\n\n" + ex.Message, "Wisconium"); return; }
         if (!Ours(core.Source)) core.Reload();
     }
 

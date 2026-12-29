@@ -197,7 +197,7 @@ class TabStrip : Control
         if (narrowCurrent) return;
         int left = box.Right + this.S(8), right = HasClose(i) ? CloseRect(r).X - this.S(2) : r.Right - this.S(8);
         TextRenderer.DrawText(g, tab.Title, this.Font(12.5f), Rectangle.FromLTRB(left, r.Y, Math.Max(left, right), r.Bottom),
-            tab.SleptUrl != null ? Color.FromArgb(0x74, 0x6b, 0x90) : on ? Ui.Text : Ui.Dim,
+            tab.SleptUrl != null ? Color.FromArgb(0x8a, 0x7c, 0x66) : on ? Ui.Text : Ui.Dim,
             TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
     }
 

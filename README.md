@@ -1,18 +1,24 @@
-# RazzbarOS
+<p align="center"><img src="home/logo.png" alt="Wisconium" width="260"></p>
+
+# Wisconium
 
 Un navegador ligero para Windows, sin bloatware: pestañas, buscador de Google, accesos rápidos personalizables, bloqueador de anuncios, gestor de contraseñas cifrado y VPN.
 
-![RazzbarOS](docs/inicio.png)
+![Wisconium](docs/inicio.png)
 
 ## Descargar
 
-1. Ve a **[Releases](../../releases/latest)** y descarga `RazzbarOS-windows.zip`.
+1. Ve a **[Releases](../../releases/latest)** y descarga `Wisconium-windows.zip`.
 2. Descomprímelo donde quieras.
-3. Abre `RazzbarOS.exe`.
+3. Abre `Wisconium.exe`.
 
 No hace falta instalar nada: funciona en Windows 10 y 11 (usa el motor WebView2 que ya trae Windows).
 
 > Windows puede avisar con "Windows protegió su PC" porque el programa no está firmado. Pulsa **Más información → Ejecutar de todas formas**.
+
+### Si ya tenías RazzbarOS
+
+Wisconium es el nuevo nombre de RazzbarOS. Desde la 2.0, pulsa **Actualizar** cuando el navegador te avise. Si tienes una versión anterior, descarga el `.zip` y ábrelo. Tus contraseñas, sesiones y accesos rápidos pasan solos a Wisconium.
 
 ## Qué tiene
 
@@ -37,19 +43,19 @@ No hace falta instalar nada: funciona en Windows 10 y 11 (usa el motor WebView2 
 
 ![Descargas](docs/descargas.png)
 
-- **VPN para todo el PC** (botón del escudo): activa una VPN que cubre todo el ordenador, no solo el navegador. Funciona con [WireGuard](https://www.wireguard.com/install/) (gratis) y un archivo de conexión de tu proveedor de VPN. Con [Proton VPN](https://account.protonvpn.com/downloads), incluida la cuenta gratis: **Downloads → WireGuard configuration**, elige Windows y un servidor, descarga el `.conf` e impórtalo en la página de la VPN. El escudo se pone verde mientras está activada. Al activarla o desactivarla, Windows pide permiso de administrador. RazzbarOS rechaza los archivos que intentan ejecutar comandos.
+- **VPN para todo el PC** (botón del escudo): activa una VPN que cubre todo el ordenador, no solo el navegador. Funciona con [WireGuard](https://www.wireguard.com/install/) (gratis) y un archivo de conexión de tu proveedor de VPN. Con [Proton VPN](https://account.protonvpn.com/downloads), incluida la cuenta gratis: **Downloads → WireGuard configuration**, elige Windows y un servidor, descarga el `.conf` e impórtalo en la página de la VPN. El escudo se pone verde mientras está activada. Al activarla o desactivarla, Windows pide permiso de administrador. Wisconium rechaza los archivos que intentan ejecutar comandos.
 
 ![VPN](docs/vpn.png)
 
 ## Usarlo como navegador predeterminado
 
-Para que los enlaces de otras aplicaciones (Discord, el correo…) y los PDF se abran en RazzbarOS:
+Para que los enlaces de otras aplicaciones (Discord, el correo…) y los PDF se abran en Wisconium:
 
-1. En la carpeta descomprimida, haz clic derecho en `instalar-razzbaros.ps1` → **Ejecutar con PowerShell**. Lo copia a `AppData\Local\Programs\RazzbarOS`, le pone acceso en el menú Inicio y lo registra en Windows. No necesita permisos de administrador.
-2. Se abre **Configuración → Aplicaciones predeterminadas**: pulsa **Explorador web** y elige **RazzbarOS**.
-3. Para los PDF: **Elegir aplicaciones predeterminadas por tipo de archivo** → **.pdf** → **RazzbarOS**.
+1. En la carpeta descomprimida, haz clic derecho en `instalar-wisconium.ps1` → **Ejecutar con PowerShell**. Lo copia a `AppData\Local\Programs\Wisconium`, le pone acceso en el menú Inicio y lo registra en Windows. No necesita permisos de administrador.
+2. Se abre **Configuración → Aplicaciones predeterminadas**: pulsa **Explorador web** y elige **Wisconium**.
+3. Para los PDF: **Elegir aplicaciones predeterminadas por tipo de archivo** → **.pdf** → **Wisconium**.
 
-Los enlaces y archivos se abren en una pestaña nueva de la ventana que ya tienes abierta. Para quitarlo todo, ejecuta `desinstalar-razzbaros.ps1` (tus datos se conservan).
+Los enlaces y archivos se abren en una pestaña nueva de la ventana que ya tienes abierta. Para quitarlo todo, ejecuta `desinstalar-wisconium.ps1` (tus datos se conservan).
 
 ## Compilar desde el código
 

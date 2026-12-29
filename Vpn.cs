@@ -10,8 +10,8 @@ using System.Text.RegularExpressions;
 // so it covers every app on the PC, not only the browser.
 static class Vpn
 {
-    public const string Tunnel = "RazzbarOS"; // WireGuard names the tunnel and its network adapter after the file
-    public static string ConfigPath; // set at startup: DataDir\vpn\RazzbarOS.conf
+    public static string Tunnel => OldName.Tunnel; // WireGuard names the tunnel and its network adapter after the file
+    public static string ConfigPath; // set at startup: DataDir\vpn\<Tunnel>.conf
     static readonly string WireGuardExe = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WireGuard", "wireguard.exe");
 

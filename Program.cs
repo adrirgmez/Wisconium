@@ -10,9 +10,9 @@ using System.Windows.Forms;
 static class Program
 {
 #if DEBUG
-    static readonly string PipeName = "RazzbarOS-debug-" + Environment.UserName; // test builds never hijack the installed browser
+    static readonly string PipeName = "Wisconium-debug-" + Environment.UserName; // test builds never hijack the installed browser
 #else
-    static readonly string PipeName = "RazzbarOS-" + Environment.UserName;
+    static readonly string PipeName = "Wisconium-" + Environment.UserName;
 #endif
 
     [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int processId);
@@ -39,17 +39,19 @@ static class Program
         Debug.Assert(!File.ReadAllText(Vault.FilePath).Contains("secreto")); // stored encrypted, not as plain text
         File.Delete(Vault.FilePath);
         Updater.SelfCheck();
+        OldName.SelfCheck();
         Blocker.SelfCheck();
 #endif
 
         // Windows passes the link or file to open as the first argument.
         string target = args.Length > 0 ? Browser.ArgToUrl(args[0]) : null;
 
-        // One window: if RazzbarOS is already open, hand it the link and exit.
+        // One window: if Wisconium is already open, hand it the link and exit.
         using var mutex = new Mutex(true, PipeName, out bool first);
         if (!first && SendToRunning(target)) return;
 
         ApplicationConfiguration.Initialize();
+        OldName.MoveData();
         var browser = new Browser(target);
         browser.Load += (_, _) => _ = ListenForLinks(browser);
         Application.Run(browser);

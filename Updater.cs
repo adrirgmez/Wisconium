@@ -18,14 +18,14 @@ record Release(Version Version, string Url, string Digest);
 // downloaded copy is started with --update: it waits for this one to close, copies itself over it and opens it.
 static class Updater
 {
-    public const string DownloadPage = "https://github.com/adrirgmez/RazzbarOS/releases/latest";
+    public const string DownloadPage = "https://github.com/adrirgmez/Wisconium/releases/latest";
 #if DEBUG
-    static readonly string Feed = Environment.GetEnvironmentVariable("RAZZBAROS_FEED"); // test builds only check a test feed
+    static readonly string Feed = Environment.GetEnvironmentVariable("WISCONIUM_FEED"); // test builds only check a test feed
 #else
-    static readonly string Feed = "https://api.github.com/repos/adrirgmez/RazzbarOS/releases/latest";
+    static readonly string Feed = "https://api.github.com/repos/adrirgmez/Wisconium/releases/latest";
 #endif
     public static readonly Version Current = Assembly.GetExecutingAssembly().GetName().Version;
-    static readonly HttpClient http = new() { DefaultRequestHeaders = { { "User-Agent", "RazzbarOS" } } };
+    static readonly HttpClient http = new() { DefaultRequestHeaders = { { "User-Agent", "Wisconium" } } };
 
     // The newer release, or null when up to date or offline.
     public static async Task<Release> Check(string workDir)
@@ -41,7 +41,7 @@ static class Updater
         using var doc = JsonDocument.Parse(json);
         if (!Version.TryParse(doc.RootElement.GetProperty("tag_name").GetString().TrimStart('v'), out var version) || version <= current) return null;
         foreach (var a in doc.RootElement.GetProperty("assets").EnumerateArray())
-            if (a.GetProperty("name").GetString() == "RazzbarOS-windows.zip")
+            if (a.GetProperty("name").GetString() == "Wisconium-windows.zip")
                 return new Release(version, a.GetProperty("browser_download_url").GetString(), a.GetProperty("digest").GetString());
         return null; // published but its zip isn't uploaded yet
     }
@@ -69,7 +69,7 @@ static class Updater
             }
         }
 
-        var exe = Path.Combine(workDir, "RazzbarOS", "RazzbarOS.exe");
+        var exe = Path.Combine(workDir, "Wisconium", "Wisconium.exe");
         await Task.Run(() =>
         {
             using (var f = File.OpenRead(zip))
@@ -85,15 +85,18 @@ static class Updater
     {
         try
         {
-            try { using var old = Process.GetProcessById(oldProcess); if (!old.WaitForExit(60000)) throw new IOException("RazzbarOS sigue abierto."); }
+            try { using var old = Process.GetProcessById(oldProcess); if (!old.WaitForExit(60000)) throw new IOException("Wisconium sigue abierto."); }
             catch (ArgumentException) { } // already closed
             CopyOver(AppContext.BaseDirectory, target);
+            OldName.AfterUpdate(target);
         }
         catch (Exception e)
         {
-            MessageBox.Show("No se ha podido actualizar; sigues con la versión anterior.\n\n" + e.Message, "RazzbarOS");
+            MessageBox.Show("No se ha podido actualizar; sigues con la versión anterior.\n\n" + e.Message, "Wisconium");
         }
-        Process.Start(new ProcessStartInfo(Path.Combine(target, "RazzbarOS.exe")) { WorkingDirectory = target })?.Dispose();
+        var exe = Path.Combine(target, "Wisconium.exe");
+        if (!File.Exists(exe)) exe = Path.Combine(target, "RazzbarOS.exe"); // the update failed on a version with the old name
+        Process.Start(new ProcessStartInfo(exe) { WorkingDirectory = target })?.Dispose();
     }
 
     // All or nothing: replaced files are kept as .old until every copy has worked, and put back if one fails.
@@ -134,7 +137,7 @@ static class Updater
 #if DEBUG
     public static void SelfCheck()
     {
-        const string json = "{\"tag_name\":\"v1.10.0\",\"assets\":[{\"name\":\"RazzbarOS-windows.zip\",\"browser_download_url\":\"u\",\"digest\":\"d\"}]}";
+        const string json = "{\"tag_name\":\"v1.10.0\",\"assets\":[{\"name\":\"Wisconium-windows.zip\",\"browser_download_url\":\"u\",\"digest\":\"d\"}]}";
         Debug.Assert(Parse(json, new Version(1, 9, 0, 0))?.Url == "u"); // 1.10 is newer than 1.9
         Debug.Assert(Parse(json, new Version(1, 10, 0, 0)) == null);
 

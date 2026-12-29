@@ -10,7 +10,7 @@ using Microsoft.Web.WebView2.Core;
 // so no code of ours runs per request and nothing stays in memory when it is off.
 class Blocker
 {
-    const string Name = "RazzbarOS Bloqueador";
+    const string Name = "Wisconium Bloqueador";
     class Saved { public bool On { get; set; } public SortedSet<string> Allowed { get; set; } = new(); public string Applied { get; set; } }
 
     readonly string folder, file;
@@ -31,10 +31,10 @@ class Blocker
     // Brings the engine in line with the settings; does nothing when it already is.
     public async Task Apply(CoreWebView2Profile profile)
     {
-        var wanted = saved.On ? Updater.Current + "|" + string.Join(",", saved.Allowed) : null;
+        var wanted = saved.On ? Updater.Current + "|" + folder + "|" + string.Join(",", saved.Allowed) : null;
         if (wanted == saved.Applied) return;
         foreach (var old in await profile.GetBrowserExtensionsAsync())
-            if (old.Name == Name) await old.RemoveAsync();
+            if (old.Name is Name or OldName.Blocker) await old.RemoveAsync();
         if (saved.On)
         {
             await Task.Run(() =>

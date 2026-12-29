@@ -1,16 +1,16 @@
 /* Same palette as Ui.cs. */
-:root { color-scheme: dark; --back: #120f1a; --surface: #1b1629; --raised: #2d2545; --hover: #3a3059; --border: #2f2748;
-        --accent: #c13cff; --text: #f1edfa; --dim: #a9a0c4; --green: #06d6a0; --red: #ff5c82; }
+:root { color-scheme: dark; --back: #1c1712; --surface: #2a221a; --raised: #3a3026; --hover: #4a3d30; --border: #44382b;
+        --accent: #bd5b35; --text: #f1e8cf; --dim: #b8ab92; --green: #6dbb8f; --red: #e0685c; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body { min-height: 100vh; padding: 56px 24px; font: 14px/1.5 "Segoe UI", sans-serif; color: var(--text);
-       background: radial-gradient(900px 420px at 50% -120px, #35205a 0%, transparent 100%) no-repeat var(--back); }
+       background: radial-gradient(900px 420px at 50% -120px, #453629 0%, transparent 100%) no-repeat var(--back); }
 main { max-width: 860px; margin: 0 auto; }
 .i { font-family: "Segoe MDL2 Assets"; font-weight: 400; font-style: normal; line-height: 1; }
 
 .head { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
 .head > .i { width: 48px; height: 48px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 20px;
-             color: #fff; background: linear-gradient(135deg, #ff4fd8, #8a3cff); }
+             color: #fff; background: linear-gradient(135deg, #c4623a, #7a3a24); }
 h1 { font-size: 28px; line-height: 1.2; font-weight: 600; }
 h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
 h2 button { margin-left: auto; }
@@ -32,11 +32,11 @@ button { height: 36px; padding: 0 14px; border: 0; border-radius: 10px; backgrou
          display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .12s; }
 button:hover { background: var(--hover); }
 button.main { background: var(--accent); color: #fff; font-weight: 600; }
-button.main:hover { background: #cf63ff; }
+button.main:hover { background: #cf6f46; }
 button.icon { width: 36px; padding: 0; background: transparent; color: var(--dim); }
 button.icon:hover { background: var(--hover); color: var(--text); }
-button.danger:hover { background: #5c2040; color: #ffb3c6; }
+button.danger:hover { background: #5a2620; color: #f3b8b0; }
 input { height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--back); color: var(--text); font: inherit; outline: none; }
-input::placeholder { color: #8279a0; }
+input::placeholder { color: #9a8d76; }
 input:focus { border-color: var(--accent); }
 :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

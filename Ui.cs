@@ -9,9 +9,9 @@ using System.Windows.Forms;
 static class Ui
 {
     public static readonly Color
-        Back = Color.FromArgb(0x12, 0x0f, 0x1a), Surface = Color.FromArgb(0x21, 0x1b, 0x33), Raised = Color.FromArgb(0x2d, 0x25, 0x45),
-        Hover = Color.FromArgb(0x3a, 0x30, 0x59), Border = Color.FromArgb(0x45, 0x39, 0x69), Accent = Color.FromArgb(0xc1, 0x3c, 0xff),
-        Text = Color.FromArgb(0xf1, 0xed, 0xfa), Dim = Color.FromArgb(0xa9, 0xa0, 0xc4), Green = Color.FromArgb(0x06, 0xd6, 0xa0), Red = Color.FromArgb(0xe8, 0x3a, 0x5f);
+        Back = Color.FromArgb(0x1c, 0x17, 0x12), Surface = Color.FromArgb(0x2f, 0x26, 0x1d), Raised = Color.FromArgb(0x3a, 0x30, 0x26),
+        Hover = Color.FromArgb(0x4a, 0x3d, 0x30), Border = Color.FromArgb(0x5c, 0x4c, 0x3b), Accent = Color.FromArgb(0xbd, 0x5b, 0x35),
+        Text = Color.FromArgb(0xf1, 0xe8, 0xcf), Dim = Color.FromArgb(0xb8, 0xab, 0x92), Green = Color.FromArgb(0x6d, 0xbb, 0x8f), Red = Color.FromArgb(0xd9, 0x53, 0x4a);
 
     // Glyphs of "Segoe MDL2 Assets", the icon font included in Windows 10 and 11.
     public const string GoBack = "\uE72B", GoForward = "\uE72A", Refresh = "\uE72C", Cancel = "\uE711", House = "\uE80F", Key = "\uE8D7", Clock = "\uE81C",
@@ -19,7 +19,7 @@ static class Ui
         Chevron = "\uE70D", Lock = "\uE72E", Globe = "\uE774", Warning = "\uE7BA", Search = "\uE721", Block = "\uF140", Check = "\uE73E";
 
 #if DEBUG
-    static readonly float TestScale = float.TryParse(Environment.GetEnvironmentVariable("RAZZBAROS_SCALE"), out var f) ? f / 100 : 0; // other screen scales
+    static readonly float TestScale = float.TryParse(Environment.GetEnvironmentVariable("WISCONIUM_SCALE"), out var f) ? f / 100 : 0; // other screen scales
 #else
     const float TestScale = 0;
 #endif
@@ -240,7 +240,7 @@ class MenuLook : ToolStripProfessionalRenderer
 
     protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
     {
-        e.TextColor = e.Item.Enabled ? Ui.Text : Color.FromArgb(0x6f, 0x67, 0x88);
+        e.TextColor = e.Item.Enabled ? Ui.Text : Color.FromArgb(0x82, 0x75, 0x5f);
         base.OnRenderItemText(e);
     }
 

@@ -4,10 +4,10 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <AssemblyName>RazzbarOS</AssemblyName>
-    <Version>2.0.0</Version>
-    <Product>RazzbarOS</Product>
-    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <AssemblyName>Wisconium</AssemblyName>
+    <Version>3.0.0</Version>
+    <Product>Wisconium</Product>
+    <ApplicationIcon>wisconium.ico</ApplicationIcon>
     <!-- Only what a small window needs: faster start, less memory and a smaller download. -->
     <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
@@ -17,7 +17,7 @@
   <ItemGroup>
     <None Update="home\**" CopyToOutputDirectory="PreserveNewest" />
     <None Update="blocklist.txt" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="icon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="wisconium.ico" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.*" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="11.0.1" />
   </ItemGroup>

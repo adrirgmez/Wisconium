@@ -4,13 +4,11 @@
 <meta charset="utf-8">
 <title>Nueva pestaña</title>
 <link rel="stylesheet" href="theme.css">
-<link rel="icon" href="logo.svg">
+<link rel="icon" href="icono.png">
 <style>
   body { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 24px 72px; }
-  .logo { display: flex; align-items: center; gap: 18px; margin-bottom: 40px; }
-  .logo img { height: 116px; }
-  h1 { font-size: 52px; font-weight: 700; letter-spacing: -1.5px; background: linear-gradient(90deg, #ff4fd8, #c13cff, #8a6bff);
-       -webkit-background-clip: text; color: transparent; }
+  .logo { margin-bottom: 32px; }
+  .logo img { height: 210px; display: block; }
   .search { width: min(620px, 90vw); position: relative; }
   .search input { width: 100%; height: 56px; padding: 0 24px 0 54px; border-radius: 28px; background: var(--surface); font-size: 16px; transition: border-color .12s; }
   .search .i { position: absolute; left: 22px; top: 20px; font-size: 16px; color: var(--dim); }
@@ -31,14 +29,13 @@
   dialog h2 { font-size: 18px; margin-bottom: 16px; }
   dialog input { width: 100%; margin-bottom: 10px; }
   dialog .row { justify-content: flex-end; margin-top: 8px; }
-  .credit { position: fixed; left: 16px; bottom: 12px; font-size: 12px; color: #8279a0; text-decoration: none; }
+  .credit { position: fixed; left: 16px; bottom: 12px; font-size: 12px; color: #9a8d76; text-decoration: none; }
   .credit:hover { color: var(--accent); }
 </style>
 </head>
 <body>
   <div class="logo">
-    <img src="logo.svg" alt="">
-    <h1>RazzbarOS</h1>
+    <h1><img src="logo.png" alt="Wisconium"></h1>
   </div>
 
   <form class="search" action="https://www.google.com/search">
@@ -63,12 +60,23 @@
   <a class="credit" href="https://www.instagram.com/adri_rgmez/">@adri_rgmez</a>
 
 <script>
-  const KEY = 'razzbaros-apps';
+  const KEY = 'wisconium-apps';
   const DEFAULTS = [
     { name: 'YouTube', url: 'https://youtube.com' },
     { name: 'Gemini', url: 'https://gemini.google.com' },
     { name: 'Gmail', url: 'https://mail.google.com' },
   ];
+  // Shortcuts saved under the browser's old name are fetched once from mover.html.
+  if (localStorage.getItem(KEY) === null) {
+    if (!location.hash.startsWith('#apps=')) location.replace('https://razzbaros.home/mover.html');
+    else {
+      let old = null;
+      try { old = JSON.parse(decodeURIComponent(location.hash.slice(6))); } catch { }
+      if (Array.isArray(old)) old = old.filter(a => /^https?:\/\//i.test(a?.url)); // this page can read the passwords: never a javascript: link
+      localStorage.setItem(KEY, JSON.stringify(Array.isArray(old) ? old : DEFAULTS));
+      history.replaceState(null, '', 'index.html');
+    }
+  }
   let apps = JSON.parse(localStorage.getItem(KEY) || 'null') || DEFAULTS;
   const saveApps = () => localStorage.setItem(KEY, JSON.stringify(apps));
 
