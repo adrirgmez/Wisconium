@@ -2,7 +2,7 @@
 
 # Wisconium
 
-Un navegador ligero para Windows, sin bloatware: pestañas, buscador de Google, accesos rápidos personalizables, bloqueador de anuncios, gestor de contraseñas cifrado y VPN.
+Un navegador ligero para Windows, sin bloatware: pestañas, buscador de Google, accesos rápidos personalizables, bloqueador de anuncios, gestor de contraseñas cifrado y VPN. Con aspecto de refugio de montaña: madera, pinos y montañas en tintas planas, sin animaciones que gasten.
 
 ![Wisconium](docs/inicio.png)
 

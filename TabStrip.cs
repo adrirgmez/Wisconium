@@ -139,7 +139,7 @@ class TabStrip : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.Clear(BackColor);
+        g.FillRectangle(Ui.Wood(this, false), ClientRectangle);
         for (int i = first; i < Math.Min(tabs.Count, first + fit); i++) PaintTab(g, i);
 
         for (int n = 0; n < (Overflow ? 2 : 1); n++)
@@ -214,8 +214,7 @@ class TabStrip : Control
         p.AddArc(right - d, y, d, d, 270, 90);
         p.AddArc(right, bottom - d, d, d, 180, -90);
         p.CloseFigure();
-        using var b = new SolidBrush(Ui.Surface);
-        g.FillPath(b, p);
+        g.FillPath(Ui.Wood(this, true), p);
     }
 
     // The strip is one window, so screen readers get each tab and button from here.

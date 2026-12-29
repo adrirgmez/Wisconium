@@ -6,30 +6,32 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="icon" href="icono.png">
 <style>
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 24px 72px; }
-  .logo { margin-bottom: 32px; }
+  /* A print in flat inks: mountains and pines, framed in cream like the patch. */
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 24px max(72px, 12vh);
+         background: url(paisaje.svg) 50% 100% / max(100%, 1200px) auto no-repeat #332b22; }
+  .logo { margin-bottom: 28px; }
   .logo img { height: 210px; display: block; }
   .search { width: min(620px, 90vw); position: relative; }
-  .search input { width: 100%; height: 56px; padding: 0 24px 0 54px; border-radius: 28px; background: var(--surface); font-size: 16px; transition: border-color .12s; }
+  .search input { width: 100%; height: 56px; padding: 0 24px 0 54px; border-radius: 28px; background: var(--carved); border: 3px solid var(--cream); font-size: 16px; transition: border-color .12s; }
   .search .i { position: absolute; left: 22px; top: 20px; font-size: 16px; color: var(--dim); }
-  .tiles { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; justify-content: center; max-width: 760px; }
+  .tiles { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; justify-content: center; max-width: 760px; }
   .tile { position: relative; }
-  .tile a, .tile .add { width: 104px; height: 100px; padding: 0; border-radius: 16px; background: transparent; display: flex; flex-direction: column; align-items: center;
-                        justify-content: center; gap: 10px; color: var(--dim); text-decoration: none; font-size: 13px; transition: background .12s; }
-  .tile a:hover, .tile .add:hover { background: var(--surface); color: var(--text); }
-  .tile .pic { width: 52px; height: 52px; border-radius: 16px; background: var(--raised); display: grid; place-items: center; font-size: 24px; color: var(--text); }
-  .tile .add .pic { background: transparent; border: 1.5px dashed var(--hover); font-size: 15px; color: var(--dim); }
+  .tile a, .tile .add { width: 104px; height: 100px; padding: 0; border-radius: 6px; border: 3px solid var(--ink); background: #332b22; display: flex; flex-direction: column; align-items: center;
+                        justify-content: center; gap: 10px; color: var(--text); text-decoration: none; font-size: 13px; transition: border-color .12s; }
+  .tile a:hover, .tile .add:hover { border-color: var(--cream); }
+  .tile .pic { width: 48px; height: 48px; border-radius: 6px; background: var(--ink); display: grid; place-items: center; font-size: 24px; color: var(--text); }
+  .tile .add .pic { background: transparent; border: 1.5px dashed #8a7d62; font-size: 15px; color: var(--dim); }
   .tile span { max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile img { width: 26px; height: 26px; }
   .tile .del { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 7px; font-size: 8px; opacity: 0; }
   .tile:hover .del, .del:focus-visible { opacity: 1; }
 
-  dialog { margin: auto; border: 1px solid var(--hover); border-radius: 18px; background: var(--surface); color: var(--text); padding: 24px; width: 360px; }
+  dialog { margin: auto; border: 4px solid var(--cream); border-radius: 6px; background: var(--surface); color: var(--text); padding: 24px; width: 360px; }
   dialog::backdrop { background: #0009; }
   dialog h2 { font-size: 18px; margin-bottom: 16px; }
   dialog input { width: 100%; margin-bottom: 10px; }
   dialog .row { justify-content: flex-end; margin-top: 8px; }
-  .credit { position: fixed; left: 16px; bottom: 12px; font-size: 12px; color: #9a8d76; text-decoration: none; }
+  .credit { position: fixed; left: 16px; bottom: 3px; font-size: 12px; color: #d6cbb0; text-decoration: none; }
   .credit:hover { color: var(--accent); }
 </style>
 </head>

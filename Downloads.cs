@@ -184,7 +184,7 @@ class DownloadRing : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.Clear(Parent.BackColor);
+        Ui.Behind(g, this);
         if (hover) Ui.Fill(g, new RectangleF(0.5f, 0.5f, Width - 1, Height - 1), this.S(8), Ui.Hover);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         bool ring = active || flash;

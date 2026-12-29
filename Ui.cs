@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Drawing.Text;
+using System.IO;
 using System.Windows.Forms;
 
 // Colours, sizes and shapes shared by every part of the window. home/theme.css holds the same palette for the pages.
@@ -10,7 +12,8 @@ static class Ui
 {
     public static readonly Color
         Back = Color.FromArgb(0x1c, 0x17, 0x12), Surface = Color.FromArgb(0x2f, 0x26, 0x1d), Raised = Color.FromArgb(0x3a, 0x30, 0x26),
-        Hover = Color.FromArgb(0x4a, 0x3d, 0x30), Border = Color.FromArgb(0x5c, 0x4c, 0x3b), Accent = Color.FromArgb(0xbd, 0x5b, 0x35),
+        Hover = Color.FromArgb(0x4f, 0x3f, 0x30), Ember = Color.FromArgb(0x5e, 0x35, 0x24), Border = Color.FromArgb(0x5c, 0x4c, 0x3b), Accent = Color.FromArgb(0xbd, 0x5b, 0x35),
+        Carved = Color.FromArgb(0x1a, 0x13, 0x0d), Cream = Color.FromArgb(0xe4, 0xd9, 0xae),
         Text = Color.FromArgb(0xf1, 0xe8, 0xcf), Dim = Color.FromArgb(0xb8, 0xab, 0x92), Green = Color.FromArgb(0x6d, 0xbb, 0x8f), Red = Color.FromArgb(0xd9, 0x53, 0x4a);
 
     // Glyphs of "Segoe MDL2 Assets", the icon font included in Windows 10 and 11.
@@ -55,6 +58,46 @@ static class Ui
         g.FillPath(brush, path);
     }
 
+    // The planks of home/madera.png, drawn once per screen scale: dark behind the tabs, lighter on the bars.
+    static readonly Dictionary<(int, bool), Brush> planks = new();
+    public static Brush Wood(Control c, bool light)
+    {
+        var key = (c.S(168), light);
+        if (!planks.TryGetValue(key, out var brush))
+        {
+            try
+            {
+                using var file = Image.FromFile(Path.Combine(AppContext.BaseDirectory, "home", "madera.png"));
+                using var scaled = new Bitmap(c.S(768), key.Item1, PixelFormat.Format24bppRgb);
+                using var tone = new ImageAttributes();
+                float k = light ? 1.3f : 0.72f;
+                tone.SetColorMatrix(new ColorMatrix { Matrix00 = k, Matrix11 = k, Matrix22 = k });
+                tone.SetWrapMode(WrapMode.Tile);
+                using (var g = Graphics.FromImage(scaled))
+                    g.DrawImage(file, new Rectangle(Point.Empty, scaled.Size), 0, 0, file.Width, file.Height, GraphicsUnit.Pixel, tone);
+                brush = new TextureBrush(scaled, WrapMode.Tile);
+            }
+            catch (Exception) { brush = new SolidBrush(light ? Surface : Back); } // the picture is missing: plain colour
+            planks[key] = brush;
+        }
+        if (brush is TextureBrush wood)
+        {
+            // Counted from the window's corner, so the grain goes on from one control to the next.
+            int x = 0, y = 0;
+            for (var at = c; at is { Parent: not null }; at = at.Parent) { x -= at.Left; y -= at.Top; }
+            wood.ResetTransform();
+            wood.TranslateTransform(x, y);
+        }
+        return brush;
+    }
+
+    // What is behind a control drawn by us.
+    public static void Behind(Graphics g, Control c)
+    {
+        if (c.Parent is WoodPanel) g.FillRectangle(Wood(c, true), c.ClientRectangle);
+        else g.Clear(c.Parent.BackColor);
+    }
+
     public static void Icon(Graphics g, Control c, string glyph, Rectangle r, Color color, float px = 14)
     {
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
@@ -95,7 +138,7 @@ class FlatButton : Button
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.Clear(Parent.BackColor);
+        Ui.Behind(g, this);
         var r = new RectangleF(0.5f, 0.5f, Width - 1, Height - 1);
         var fill = !Enabled || !hover ? Fill : Fill.A == 0 ? (down ? Ui.Border : Ui.Hover) : ControlPaint.Light(Fill, down ? 0.1f : 0.3f);
         if (fill.A > 0) Ui.Fill(g, r, this.S(8), fill);
@@ -112,10 +155,16 @@ class FlatButton : Button
     }
 }
 
-// Pill with the address inside; the icon tells whether the connection is encrypted.
+class WoodPanel : Panel
+{
+    public WoodPanel() => DoubleBuffered = ResizeRedraw = true;
+    protected override void OnPaintBackground(PaintEventArgs e) => e.Graphics.FillRectangle(Ui.Wood(this, true), ClientRectangle);
+}
+
+// Groove carved in the wood with the address inside; the icon tells whether the connection is encrypted.
 class AddressBar : Control
 {
-    public readonly TextBox Box = new() { BorderStyle = BorderStyle.None, BackColor = Ui.Raised, ForeColor = Ui.Text, AccessibleName = "Dirección o búsqueda", PlaceholderText = "Busca en Google o escribe una dirección" };
+    public readonly TextBox Box = new() { BorderStyle = BorderStyle.None, BackColor = Ui.Carved, ForeColor = Ui.Text, AccessibleName = "Dirección o búsqueda", PlaceholderText = "Busca en Google o escribe una dirección" };
     string glyph = Ui.Search;
     Color ink = Ui.Dim;
 
@@ -148,15 +197,11 @@ class AddressBar : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.Clear(Parent.BackColor);
+        Ui.Behind(g, this);
         var r = new RectangleF(0.75f, 0.75f, Width - 1.5f, Height - 1.5f);
-        Ui.Fill(g, r, Height / 2f, Ui.Raised);
-        if (Box.Focused)
-        {
-            using var pen = new Pen(Ui.Accent, 1.5f);
-            using var path = Ui.Round(r, Height / 2f);
-            g.DrawPath(pen, path);
-        }
+        Ui.Fill(g, r, Height / 2f, Ui.Carved);
+        using (var pen = new Pen(Box.Focused ? Ui.Accent : Ui.Border, 1.5f))
+        using (var path = Ui.Round(r, Height / 2f)) g.DrawPath(pen, path);
         Ui.Icon(g, this, glyph, new Rectangle(this.S(8), 0, this.S(28), Height), ink, 13);
     }
 }
@@ -197,7 +242,7 @@ class Notice : Control
         int w = (width - pad * 2 - gap * (buttons.Length - 1)) / buttons.Length, x = pad;
         foreach (var b in buttons) { b.SetBounds(x, pad + h + this.S(12), w, high); x += w + gap; }
         Size = new Size(width, pad * 2 + h + this.S(12) + high);
-        using var shape = Ui.Round(new RectangleF(0, 0, Width, Height), this.S(12));
+        using var shape = Ui.Round(new RectangleF(0, 0, Width, Height), this.S(6));
         var old = Region;
         Region = new Region(shape);
         old?.Dispose();
@@ -207,8 +252,9 @@ class Notice : Control
     {
         e.Graphics.Clear(Ui.Surface);
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        using var pen = new Pen(Ui.Border, 2);
-        using var path = Ui.Round(new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f), this.S(12));
+        float edge = this.S(3);
+        using var pen = new Pen(Ui.Cream, edge);
+        using var path = Ui.Round(new RectangleF(edge / 2, edge / 2, Width - edge - 1, Height - edge - 1), this.S(5));
         e.Graphics.DrawPath(pen, path);
     }
 }
@@ -238,7 +284,13 @@ class MenuLook : ToolStripProfessionalRenderer
     protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
     {
         if (!e.Item.Selected || !e.Item.Enabled) return;
-        Ui.Fill(e.Graphics, new RectangleF(4, 1, e.Item.Width - 8, e.Item.Height - 2), 6, Ui.Hover);
+        Ui.Fill(e.Graphics, new RectangleF(4, 1, e.Item.Width - 8, e.Item.Height - 2), 6, Ui.Ember);
+    }
+
+    protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+    {
+        if (e.ToolStrip is ToolStripDropDown) base.OnRenderToolStripBackground(e);
+        else e.Graphics.FillRectangle(Ui.Wood(e.ToolStrip, true), e.AffectedBounds);
     }
 
     // The bookmarks bar.

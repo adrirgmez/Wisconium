@@ -1,24 +1,31 @@
 /* Same palette as Ui.cs. */
 :root { color-scheme: dark; --back: #1c1712; --surface: #2a221a; --raised: #3a3026; --hover: #4a3d30; --border: #44382b;
-        --accent: #bd5b35; --text: #f1e8cf; --dim: #b8ab92; --green: #6dbb8f; --red: #e0685c; }
+        --accent: #bd5b35; --text: #f1e8cf; --dim: #b8ab92; --green: #6dbb8f; --red: #e0685c;
+        --cream: #e4d9ae; --ink: #2b241c; --carved: #1a130d; --sign: 700 1em/1.2 Candara, "Trebuchet MS", sans-serif; scrollbar-color: #5c4c3b transparent; }
+::selection { background: #8a452b; color: #fff; }
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body { min-height: 100vh; padding: 56px 24px; font: 14px/1.5 "Segoe UI", sans-serif; color: var(--text);
-       background: radial-gradient(900px 420px at 50% -120px, #453629 0%, transparent 100%) no-repeat var(--back); }
+       background: url(madera.png) var(--back); } /* flat inks, like the logo's patch; nothing moves or repaints */
 main { max-width: 860px; margin: 0 auto; }
 .i { font-family: "Segoe MDL2 Assets"; font-weight: 400; font-style: normal; line-height: 1; }
 
-.head { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
-.head > .i { width: 48px; height: 48px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 20px;
-             color: #fff; background: linear-gradient(135deg, #c4623a, #7a3a24); }
-h1 { font-size: 28px; line-height: 1.2; font-weight: 600; }
-h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
-h2 button { margin-left: auto; }
+.head { position: relative; display: flex; align-items: center; gap: 18px; min-height: 156px; margin-bottom: 32px; padding: 20px 28px; border: 4px solid var(--cream); border-radius: 6px;
+        background: url(paisaje.svg) 50% 78% / 130% auto no-repeat #332b22; }
+.head > .i { width: 48px; height: 48px; flex: none; border-radius: 6px; display: grid; place-items: center; font-size: 20px;
+             color: var(--cream); background: #9a4a33; border: 3px solid var(--ink); }
+/* The cream signs with cut corners of the patch. */
+.head h1 { padding: 5px 26px 7px; background: var(--cream); color: var(--ink); clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 100%, 9px 100%); width: fit-content; }
+.head .sub { margin-top: 6px; padding: 3px 14px; background: var(--ink); color: var(--text); width: fit-content; }
+h1 { font: var(--sign); font-size: 32px; letter-spacing: .06em; text-transform: uppercase; }
+h2 { font: var(--sign); font-size: 18px; letter-spacing: .04em; color: var(--cream); margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+h2::first-letter { text-transform: uppercase; }
+h2 button { margin-left: auto; font: 14px "Segoe UI", sans-serif; }
 .sub, .meta, .empty { color: var(--dim); }
 .empty { text-align: center; padding: 28px; }
 .count { background: var(--raised); border-radius: 10px; padding: 1px 9px; font-size: 12px; font-weight: 400; }
 
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 8px 20px; margin-bottom: 32px; }
+.card { background: var(--surface); border: 2px solid #8a7d62; border-radius: 6px; padding: 12px 24px; margin-bottom: 32px; }
 .item { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .item:last-child { border-bottom: 0; }
 .info { flex: 1; min-width: 0; }
@@ -28,15 +35,17 @@ a.name:hover { color: var(--accent); }
 .meta { font-size: 13px; }
 .row, .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-button { height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--raised); color: var(--text); font: inherit; cursor: pointer;
+button { height: 36px; padding: 0 14px; border: 1px solid #6b5f4b; border-radius: 6px; background: var(--raised); color: var(--text); font: inherit; cursor: pointer;
          display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background .12s; }
 button:hover { background: var(--hover); }
+button:is(.main, .icon) { border: 0; }
 button.main { background: var(--accent); color: #fff; font-weight: 600; }
 button.main:hover { background: #cf6f46; }
 button.icon { width: 36px; padding: 0; background: transparent; color: var(--dim); }
 button.icon:hover { background: var(--hover); color: var(--text); }
 button.danger:hover { background: #5a2620; color: #f3b8b0; }
-input { height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--back); color: var(--text); font: inherit; outline: none; }
+input { height: 42px; padding: 0 16px; border-radius: 6px; border: 1px solid #6b5f4b; background: var(--carved); color: var(--text); font: inherit; outline: none; }
 input::placeholder { color: #9a8d76; }
 input:focus { border-color: var(--accent); }
 :is(a, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) { .head { padding: 20px; gap: 14px; } .head h1 { font-size: 23px; padding: 5px 16px 7px; } }

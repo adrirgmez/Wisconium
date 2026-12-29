@@ -37,7 +37,7 @@ class Browser : Form
     DateTime middleClick;
 
     readonly TabStrip strip;
-    readonly Panel bar = new() { BackColor = Ui.Surface }, content = new() { BackColor = Ui.Back };
+    readonly Panel bar = new WoodPanel(), content = new() { BackColor = Ui.Back };
     readonly AddressBar address = new();
     readonly FlatButton back, forward, reload, home, star, keys, historyButton, blockButton, vpnButton;
     readonly Bookmarks marks = new(Path.Combine(DataDir, "bookmarks.json"));

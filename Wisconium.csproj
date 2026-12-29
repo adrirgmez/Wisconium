@@ -5,7 +5,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>Wisconium</AssemblyName>
-    <Version>3.2.0</Version>
+    <Version>3.3.0</Version>
     <Product>Wisconium</Product>
     <ApplicationIcon>wisconium.ico</ApplicationIcon>
     <!-- Only what a small window needs: faster start, less memory and a smaller download. -->
