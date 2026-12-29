@@ -33,8 +33,9 @@ Wisconium es el nuevo nombre de RazzbarOS. Desde la 2.0, pulsa **Actualizar** cu
 - **Importa tu barra de otro navegador**: clic derecho en la barra → **Importar marcadores…** y elige Chrome, Edge, Brave, Vivaldi u Opera (también Opera GX). Llega entera, con sus carpetas. Para los demás, como Firefox, expórtala a `.html` y elige **Desde un archivo .html…**. Se importa solo cuando tú lo pides.
 - **Bloqueador de anuncios y rastreadores** (botón ⊘ de la barra), apagado hasta que tú lo enciendas. Puedes permitir los anuncios en las webs que quieras. Usa los dominios de las listas EasyList, y no quita todos los anuncios: los de YouTube, por ejemplo, salen del mismo sitio que los vídeos.
 - **Gestor de contraseñas** (botón de la llave): guarda sitio, usuario y contraseña, genera contraseñas seguras y las copia con un clic. Se guardan cifradas con la protección de Windows (DPAPI): solo tu usuario de Windows puede abrirlas, y las webs no tienen acceso.
+- **Rellena tus contraseñas**: si entras en una web que tienes en el gestor, te ofrece **Rellenar** y pone el usuario y la contraseña con un clic. La web no recibe nada hasta que lo pulsas, y nunca se ofrece en páginas sin cifrar (`http`).
 - **Importa tus contraseñas** de Opera, Chrome o Edge: expórtalas a `.csv` desde ese navegador y pulsa **Importar** en el gestor. Borra el `.csv` después, porque guarda las contraseñas sin cifrar.
-- Además, al iniciar sesión en una web te ofrece guardar la contraseña y la rellena sola la próxima vez.
+- Además, al iniciar sesión en una web te ofrece guardar la contraseña para rellenarla la próxima vez. Esas se guardan aparte, en el propio motor del navegador.
 
 ![Contraseñas](docs/contrasenas.png)
 

@@ -14,6 +14,8 @@ class Tab
     public DateTime HiddenSince = DateTime.Now;
     public Tab Opener;   // a sign-in popup talks to the page that opened it
     public bool Dark, Loading, DarkIcon, Failed;
+    public string FillAsked = ""; // the sign-in form already offered to fill in, so it isn't offered twice
+    public Notice FillBox;
 }
 
 // The title bar: tabs, "+", the list of all tabs and the window buttons, drawn on a single control.

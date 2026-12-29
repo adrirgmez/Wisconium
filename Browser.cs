@@ -56,7 +56,7 @@ class Browser : Form
     History history;
     readonly Blocker blocker = new(DataDir);
     readonly HashSet<string> darkSites = LoadDarkSites();
-    readonly System.Windows.Forms.Timer downloadTimer = new() { Interval = 500 };
+    readonly System.Windows.Forms.Timer downloadTimer = new() { Interval = 500 }, fillTimer = new() { Interval = 1000 };
     bool vpnBusy;
 
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
@@ -138,6 +138,8 @@ class Browser : Form
             Vpn.ConfigPath = Path.Combine(DataDir, "vpn", Vpn.Tunnel + ".conf");
             sleepTimer.Tick += (_, _) => { SleepIdleTabs(); history.Save(); };
             sleepTimer.Start();
+            fillTimer.Tick += (_, _) => _ = OfferFill();
+            fillTimer.Start();
             env = await starting;
             await NewTab(startUrl ?? Home);
             if (IsDisposed) return;
@@ -383,7 +385,7 @@ class Browser : Form
         // Sites that set no background expect white; ours stay dark, so a new tab doesn't flash.
         core.ContentLoading += (_, e) => tab.View.DefaultBackgroundColor = Ours(core.Source) || e.IsErrorPage ? Ui.Back : Color.White;
         core.HistoryChanged += (_, _) => RefreshBar();
-        core.NavigationStarting += (_, _) => { tab.Loading = true; tab.Failed = false; CloseNotices(tab); RefreshBar(); };
+        core.NavigationStarting += (_, _) => { tab.Loading = true; tab.Failed = false; tab.FillAsked = ""; CloseNotices(tab); RefreshBar(); };
         core.NavigationCompleted += (_, e) =>
         {
             tab.Loading = false;
@@ -511,6 +513,59 @@ class Browser : Form
         forward.Set(Ui.GoForward, current.View.CanGoForward ? Ui.Text : Ui.Border);
         reload.Set(current.Loading ? Ui.Cancel : Ui.Refresh, Ui.Text);
         RefreshStar();
+    }
+
+    // ---- Passwords in pages -------------------------------------------------------------------------------------
+
+    // Looks once a second at the tab in use, because many sites show their sign-in form without loading another page.
+    bool looking;
+    async Task OfferFill()
+    {
+        var tab = current;
+        var core = tab?.View.CoreWebView2;
+        if (looking || core == null || tab.Loading || WindowState == FormWindowState.Minimized || Ours(core.Source)) return;
+        looking = true;
+        try
+        {
+            string url = core.Source, origin = Autofill.Origin(url);
+            if (origin == null) return;
+            var logins = Autofill.For(url, Vault.Load());
+            var form = logins.Count == 0 ? "" : (await core.ExecuteScriptAsync(Autofill.Probe)).Trim('"');
+            if (form is not ("pass" or "user")) form = "";
+            if (tab != current || tab.Loading || Autofill.Origin(core.Source) != origin || form == tab.FillAsked) return;
+            tab.FillBox?.Dispose();
+            tab.FillBox = null;
+            tab.FillAsked = form;
+            if (form != "") AskFill(tab, core, origin, logins);
+        }
+        catch (Exception) { } // unreadable vault or a page that just closed: nothing to offer
+        finally { looking = false; }
+    }
+
+    void AskFill(Tab tab, CoreWebView2 core, string origin, List<Login> logins)
+    {
+        Notice box = null;
+        FlatButton fill = null;
+        async void Fill(Login login)
+        {
+            box.Dispose();
+            try { await core.ExecuteScriptAsync(Autofill.Fill(login, origin)); tab.View.Focus(); }
+            catch (Exception) { } // the tab was closed meanwhile
+        }
+        fill = new FlatButton(null, "Rellenar", () =>
+        {
+            if (logins.Count == 1) { Fill(logins[0]); return; }
+            var accounts = MenuLook.NewMenu();
+            foreach (var l in logins) accounts.Items.Add(MenuLook.Item(this, (l.User == "" ? "(sin usuario)" : l.User).Replace("&", "&&"), () => Fill(l)));
+            ShowMenu(accounts, fill, new Point(0, fill.Height));
+        }) { Text = "Rellenar" };
+        var no = new FlatButton(null, "Ahora no", () => box.Dispose()) { Text = "Ahora no" };
+        string host = HostOf(origin), site = logins[0].Site;
+        var text = logins.Count == 1 ? $"¿Rellenar tu cuenta de {site}?\n{logins[0].User}" : $"Tienes {logins.Count} cuentas guardadas de {site}.";
+        if (host != site && host != "www." + site) text += $"\nEstás en {host}: comprueba que es la web correcta.";
+        box = new Notice(text, fill, no) { Tag = tab };
+        tab.FillBox = box;
+        AddNotice(box);
     }
 
     // ---- Bookmarks ----------------------------------------------------------------------------------------------
