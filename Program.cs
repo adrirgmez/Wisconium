@@ -41,6 +41,7 @@ static class Program
         Updater.SelfCheck();
         OldName.SelfCheck();
         Blocker.SelfCheck();
+        Bookmarks.SelfCheck();
 #endif
 
         // Windows passes the link or file to open as the first argument.

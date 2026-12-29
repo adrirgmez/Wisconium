@@ -16,7 +16,7 @@ static class Ui
     // Glyphs of "Segoe MDL2 Assets", the icon font included in Windows 10 and 11.
     public const string GoBack = "\uE72B", GoForward = "\uE72A", Refresh = "\uE72C", Cancel = "\uE711", House = "\uE80F", Key = "\uE8D7", Clock = "\uE81C",
         Arrow = "\uE896", Shield = "\uEA18", Plus = "\uE710", Close = "\uE8BB", Minimize = "\uE921", Maximize = "\uE922", Restore = "\uE923",
-        Chevron = "\uE70D", Lock = "\uE72E", Globe = "\uE774", Warning = "\uE7BA", Search = "\uE721", Block = "\uF140", Check = "\uE73E";
+        Chevron = "\uE70D", Lock = "\uE72E", Globe = "\uE774", Warning = "\uE7BA", Search = "\uE721", Block = "\uF140", Check = "\uE73E", Star = "\uE734", StarOn = "\uE735", Folder = "\uF12B", Import = "\uE8B5";
 
 #if DEBUG
     static readonly float TestScale = float.TryParse(Environment.GetEnvironmentVariable("WISCONIUM_SCALE"), out var f) ? f / 100 : 0; // other screen scales
@@ -213,7 +213,7 @@ class Notice : Control
     }
 }
 
-// Dark menus, used for the page's right click and the tab list.
+// Dark menus, used for the page's right click, the tab list and the bookmarks bar.
 class MenuLook : ToolStripProfessionalRenderer
 {
     class Palette : ProfessionalColorTable
@@ -223,6 +223,9 @@ class MenuLook : ToolStripProfessionalRenderer
         public override Color ImageMarginGradientMiddle => Ui.Surface;
         public override Color ImageMarginGradientEnd => Ui.Surface;
         public override Color MenuBorder => Ui.Border;
+        public override Color ToolStripGradientBegin => Ui.Surface;
+        public override Color ToolStripGradientMiddle => Ui.Surface;
+        public override Color ToolStripGradientEnd => Ui.Surface;
     }
 
     public MenuLook() : base(new Palette()) { }
@@ -237,6 +240,20 @@ class MenuLook : ToolStripProfessionalRenderer
         if (!e.Item.Selected || !e.Item.Enabled) return;
         Ui.Fill(e.Graphics, new RectangleF(4, 1, e.Item.Width - 8, e.Item.Height - 2), 6, Ui.Hover);
     }
+
+    // The bookmarks bar.
+    static void Hover(ToolStripItemRenderEventArgs e)
+    {
+        if (e.Item.Selected || e.Item.Pressed) Ui.Fill(e.Graphics, new RectangleF(0.5f, 0.5f, e.Item.Width - 1, e.Item.Height - 1), 6, Ui.Hover);
+    }
+    protected override void OnRenderButtonBackground(ToolStripItemRenderEventArgs e) => Hover(e);
+    protected override void OnRenderDropDownButtonBackground(ToolStripItemRenderEventArgs e) => Hover(e);
+    protected override void OnRenderOverflowButtonBackground(ToolStripItemRenderEventArgs e)
+    {
+        Hover(e);
+        Ui.Icon(e.Graphics, e.ToolStrip, Ui.Chevron, new Rectangle(Point.Empty, e.Item.Size), Ui.Text, 9);
+    }
+    protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e) { if (e.ToolStrip is ToolStripDropDown) base.OnRenderToolStripBorder(e); }
 
     protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
     {

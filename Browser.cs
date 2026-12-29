@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -38,7 +39,10 @@ class Browser : Form
     readonly TabStrip strip;
     readonly Panel bar = new() { BackColor = Ui.Surface }, content = new() { BackColor = Ui.Back };
     readonly AddressBar address = new();
-    readonly FlatButton back, forward, reload, home, keys, historyButton, blockButton, vpnButton;
+    readonly FlatButton back, forward, reload, home, star, keys, historyButton, blockButton, vpnButton;
+    readonly Bookmarks marks = new(Path.Combine(DataDir, "bookmarks.json"));
+    readonly SiteIcons siteIcons = new(Path.Combine(DataDir, "icons"));
+    readonly BookmarkBar marksBar;
     readonly DownloadRing ring = new();
     readonly ToolTip tip = new();
     readonly List<Notice> notices = new();
@@ -87,6 +91,8 @@ class Browser : Form
         reload = Btn(Ui.Refresh, "Recargar (F5)", () => { if (current?.Loading == true) current.View.CoreWebView2?.Stop(); else Reload(); });
         home = Btn(Ui.House, "Inicio", () => current?.View.CoreWebView2?.Navigate(Home));
         bar.Controls.Add(address);
+        star = Btn(Ui.Star, "Añadir a marcadores (Ctrl+D)", ToggleBookmark);
+        star.MouseUp += (_, e) => { if (e.Button == MouseButtons.Right) ShowBookmarkMenu(Cursor.Position, null); };
         blockButton = Btn(Ui.Block, "Bloqueador de anuncios", ShowBlockerMenu);
         keys = Btn(Ui.Key, "Contraseñas", () => ShowPage(Passwords));
         historyButton = Btn(Ui.Clock, "Historial (Ctrl+H)", () => ShowPage(HistoryPage));
@@ -104,7 +110,15 @@ class Browser : Form
             current?.View.Focus();
         };
 
+        marksBar = new BookmarkBar(marks, siteIcons);
+        marksBar.Open += url => current?.View.CoreWebView2?.Navigate(url);
+        marksBar.OpenBehind += url => _ = OpenBehind(url);
+        marksBar.Menu += ShowBookmarkMenu;
+        marksBar.Import += () => ShowImportMenu(marksBar.PointToScreen(new Point(this.S(6), marksBar.Height)));
+        marks.Changed += () => BeginInvoke(RefreshBookmarks); // not while a click on the bar is still being handled
+
         Controls.Add(content);
+        Controls.Add(marksBar);
         Controls.Add(bar);
         Controls.Add(strip);
         RefreshBlocker();
@@ -152,6 +166,7 @@ class Browser : Form
         int dark = 1;
         DwmSetWindowAttribute(Handle, 20, ref dark, 4); // dark border (Windows 10 20H1+)
         SetWindowPos(Handle, 0, 0, 0, 0, 0, 0x37); // apply the frame without title bar now
+        marksBar.Fill();
     }
 
     protected override void OnLayout(LayoutEventArgs e)
@@ -160,6 +175,8 @@ class Browser : Form
         if (strip == null || vpnButton == null || ClientSize.Width == 0) return;
         int w = ClientSize.Width, top = full ? 0 : this.S(42), high = full ? 0 : this.S(48);
         strip.Visible = bar.Visible = !full;
+        marksBar.Visible = !full && marks.Show;
+        int marksHigh = marksBar.Visible ? this.S(34) : 0;
         if (!full)
         {
             strip.SetBounds(0, 0, w, top);
@@ -167,16 +184,18 @@ class Browser : Form
             int size = this.S(34), y = (high - size) / 2, step = size + this.S(3), x = this.S(8);
             foreach (var b in new Control[] { back, forward, reload, home }) { b.SetBounds(x, y, size, size); x += step; }
             int right = w - this.S(8) - size;
-            foreach (var b in new Control[] { vpnButton, ring, historyButton, keys, blockButton }) { b.SetBounds(right, y, size, size); right -= step; }
+            foreach (var b in new Control[] { vpnButton, ring, historyButton, keys, blockButton, star }) { b.SetBounds(right, y, size, size); right -= step; }
             address.SetBounds(x + this.S(6), y, right + size - x - this.S(12), size);
         }
-        content.SetBounds(0, top + high, w, ClientSize.Height - top - high);
+        marksBar.SetBounds(0, top + high, w, this.S(34));
+        content.SetBounds(0, top + high + marksHigh, w, ClientSize.Height - top - high - marksHigh);
         PlaceNotices();
     }
 
     protected override void OnDpiChanged(DpiChangedEventArgs e)
     {
         base.OnDpiChanged(e);
+        marksBar.Fill();
         PerformLayout();
         strip.Arrange(current);
     }
@@ -351,12 +370,13 @@ class Browser : Form
                 tab.Icon = icon;
                 tab.DarkIcon = icon is Bitmap b && IsDark(b);
                 strip.Invalidate();
+                if (icon != null && marks.Has(core.Source)) { siteIcons.Set(core.Source, icon); marksBar.Fill(); }
             }
             catch (Exception) { } // no icon, or the tab was closed meanwhile
         };
         core.SourceChanged += (_, _) =>
         {
-            if (tab == current) address.Show(ShownUrl(core.Source), !tab.Failed);
+            if (tab == current) { address.Show(ShownUrl(core.Source), !tab.Failed); RefreshStar(); }
             if (!Ours(core.Source) && HostOf(core.Source) != OldName.Host) history.Add(core.Source);
             ApplyDark(tab);
         };
@@ -490,6 +510,87 @@ class Browser : Form
         back.Set(Ui.GoBack, current.View.CanGoBack ? Ui.Text : Ui.Border);
         forward.Set(Ui.GoForward, current.View.CanGoForward ? Ui.Text : Ui.Border);
         reload.Set(current.Loading ? Ui.Cancel : Ui.Refresh, Ui.Text);
+        RefreshStar();
+    }
+
+    // ---- Bookmarks ----------------------------------------------------------------------------------------------
+
+    void RefreshStar()
+    {
+        bool on = marks.Has(ShownUrl(current?.View.CoreWebView2?.Source));
+        star.Set(on ? Ui.StarOn : Ui.Star, on ? Ui.Accent : Ui.Text);
+        star.AccessibleName = on ? "Quitar de marcadores (Ctrl+D)" : "Añadir a marcadores (Ctrl+D)";
+        tip.SetToolTip(star, star.AccessibleName);
+    }
+
+    void RefreshBookmarks() { marksBar.Fill(); PerformLayout(); RefreshStar(); }
+
+    // Every change is saved at once; if the disk refuses it, say so instead of losing it silently.
+    void ChangeBookmarks(Action change)
+    {
+        try { change(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { MessageBox.Show(this, "No se han podido guardar los marcadores.\n\n" + e.Message, "Wisconium"); }
+    }
+
+    void ToggleBookmark()
+    {
+        var url = ShownUrl(current?.View.CoreWebView2?.Source);
+        if (!url.StartsWith("http")) return;
+        if (marks.Has(url)) { ChangeBookmarks(() => marks.Remove(b => b.Url == url)); return; }
+        if (current.Icon != null) siteIcons.Set(url, current.Icon);
+        ChangeBookmarks(() => marks.Add(current.Title, url));
+    }
+
+    void ToggleBookmarkBar() => ChangeBookmarks(() => marks.Show = !marks.Show);
+
+    void ShowBookmarkMenu(Point at, Bookmark on)
+    {
+        var next = MenuLook.NewMenu();
+        if (on != null)
+        {
+            if (on.Items == null) next.Items.Add(MenuLook.Item(this, "Abrir en una pestaña nueva", () => _ = OpenBehind(on.Url)));
+            next.Items.Add(MenuLook.Item(this, on.Items == null ? "Quitar" : "Quitar la carpeta", () =>
+            {
+                int pages = on.Items == null ? 0 : Bookmarks.Pages(on.Items).Count();
+                if (pages > 0 && MessageBox.Show(this, $"¿Quitar la carpeta «{on.Name}» y sus {pages} marcadores?", "Wisconium", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+                ChangeBookmarks(() => marks.Remove(b => b == on));
+            }));
+            next.Items.Add(new ToolStripSeparator());
+        }
+        next.Items.Add(MenuLook.Item(this, "Importar marcadores…", () => BeginInvoke(() => ShowImportMenu(at))));
+        var show = MenuLook.Item(this, "Mostrar la barra de marcadores", ToggleBookmarkBar);
+        show.Checked = marks.Show;
+        show.ShortcutKeyDisplayString = "Ctrl+Shift+B";
+        next.Items.Add(show);
+        ShowMenu(next, this, PointToClient(at));
+    }
+
+    void ShowImportMenu(Point at)
+    {
+        var next = MenuLook.NewMenu();
+        foreach (var (name, items) in Bookmarks.OtherBrowsers())
+            next.Items.Add(MenuLook.Item(this, $"De {name} ({Bookmarks.Pages(items).Count()})", () => ImportBookmarks(items)));
+        if (next.Items.Count > 0) next.Items.Add(new ToolStripSeparator());
+        next.Items.Add(MenuLook.Item(this, "Desde un archivo .html…", () =>
+        {
+            using var pick = new OpenFileDialog { Filter = "Marcadores exportados|*.html;*.htm", Title = "Elige el archivo de marcadores" };
+            if (pick.ShowDialog(this) != DialogResult.OK) return;
+            try { ImportBookmarks(Bookmarks.FromHtml(File.ReadAllText(pick.FileName))); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { MessageBox.Show(this, e.Message, "Wisconium"); }
+        }));
+        ShowMenu(next, this, PointToClient(at));
+    }
+
+    async void ImportBookmarks(List<Bookmark> items)
+    {
+        int added = 0;
+        ChangeBookmarks(() => { added = marks.Import(items); if (added > 0 && !marks.Show) marks.Show = true; });
+        Notice box = null;
+        var ok = new FlatButton(null, "Vale", () => box.Dispose()) { Text = "Vale" };
+        box = new Notice(items.Count == 0 ? "No se ha encontrado ningún marcador." : added == 0 ? "Ya tenías todos esos marcadores." : added == 1 ? "Se ha importado 1 marcador." : $"Se han importado {added} marcadores.", ok);
+        AddNotice(box);
+        await siteIcons.Fetch(Bookmarks.Pages(items).Select(b => b.Url));
+        if (!IsDisposed) marksBar.Fill();
     }
 
     // ---- Pages --------------------------------------------------------------------------------------------------
@@ -800,6 +901,8 @@ class Browser : Form
             case Keys.Control | Keys.Shift | Keys.T: if (closed.Count > 0) _ = NewTab(closed.Pop()); return true;
             case Keys.Control | Keys.W: if (current != null) CloseTab(current); return true;
             case Keys.F5 or Keys.Control | Keys.R: Reload(); return true;
+            case Keys.Control | Keys.D: ToggleBookmark(); return true;
+            case Keys.Control | Keys.Shift | Keys.B: ToggleBookmarkBar(); return true;
             case Keys.Control | Keys.H: ShowPage(HistoryPage); return true;
             case Keys.Control | Keys.L: address.Box.Focus(); address.Box.SelectAll(); return true;
             case Keys.Control | Keys.Tab:
